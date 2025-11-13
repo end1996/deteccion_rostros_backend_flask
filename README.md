@@ -1,6 +1,6 @@
 # Backend Flask — Detección Facial
 
-Este documento describe la arquitectura y el propósito de cada componente del backend contenido en `M:\\Proyectos\\backend-flask`. Está centrado en explicar qué hace cada archivo/módulo y cómo se integran para ofrecer la funcionalidad de detección de rostros.
+Este documento describe la arquitectura y el propósito de cada componente del backend. Está centrado en explicar qué hace cada archivo/módulo y cómo se integran para ofrecer la funcionalidad de detección de rostros.
 
 ## Resumen funcional
 
