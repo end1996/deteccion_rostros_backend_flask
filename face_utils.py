@@ -13,25 +13,25 @@ def detectar_rostros_y_dibujar(imagen_bytes: bytes):
     """
 
     try:
-        # 1️⃣ Convertir bytes a imagen OpenCV
+        # Convertir bytes a imagen OpenCV
         npimg = np.frombuffer(imagen_bytes, np.uint8)
         img = cv2.imdecode(npimg, cv2.IMREAD_COLOR)
         if img is None:
             raise ValueError("No se pudo decodificar la imagen")
 
-        # 2️⃣ Convertir a escala de grises
+        # Convertir a escala de grises
         gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
-        # 3️⃣ Detectar rostros
+        # Detectar rostros
         rostros = face_classifier.detectMultiScale(
             gray, scaleFactor=1.1, minNeighbors=5, minSize=(40, 40)
         )
 
-        # 4️⃣ Dibujar los recuadros
+        # Dibujar los recuadros
         for (x, y, w, h) in rostros:
             cv2.rectangle(img, (x, y), (x + w, y + h), (0, 255, 0), 2)
 
-        # 5️⃣ Convertir la imagen con el recuadro a Base64
+        # Convertir la imagen con el recuadro a Base64
         _, buffer = cv2.imencode('.jpg', img)
         img_base64 = base64.b64encode(buffer).decode('utf-8')
 

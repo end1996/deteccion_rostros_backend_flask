@@ -5,19 +5,17 @@ from io import BytesIO
 import base64
 import cv2
 import numpy as np
-import mysql.connector  # Para conectarse a MySQL
+import mysql.connector
 
-# --- CONFIGURA TU BASE DE DATOS AQUÍ ---
+# Configuración de conexión a la BD
 db_config = {
     "host": "localhost",
-    "user": "root",  # Tu usuario
-    "password": "admin",  # <-- TU PASSWORD DE MYSQL
-    "database": "municipalidad",  # <-- TU NOMBRE DE DB
+    "user": "root",
+    "password": "admin",
+    "database": "municipalidad",
 }
-# ----------------------------------------
 
 # Cargar el clasificador de OpenCV (desde el archivo)
-# Asegúrate de que este archivo esté en la misma carpeta
 face_classifier = cv2.CascadeClassifier("haarcascade_frontalface_default.xml")
 if face_classifier.empty():
     print("❌ Error: No se pudo cargar haarcascade_frontalface_default.xml")
@@ -30,13 +28,13 @@ CORS(app)  # Permite que React se conecte
 
 @app.route("/api/identificar", methods=["POST"])
 def identificar():
-    # 1. Recibir la imagen desde React
+    # Recibir la imagen desde React
     if "imagen" not in request.files:
         return jsonify({"error": "No se envió ninguna imagen"}), 400
 
     imagen_file = request.files["imagen"]
 
-    # 2. Procesar la imagen con OpenCV
+    # Procesar la imagen con OpenCV
     try:
         # Leer el archivo de imagen en memoria
         filestr = imagen_file.read()
@@ -61,7 +59,7 @@ def identificar():
         _, buffer = cv2.imencode(".jpg", img)
         img_base64 = base64.b64encode(buffer).decode("utf-8")
 
-        # 3. EL "TRUCO" ESTÁ AQUÍ
+        # EL "TRUCO" ESTÁ AQUÍ
         usuario_id_a_buscar = None
 
         if len(rostros) > 0:
@@ -74,7 +72,7 @@ def identificar():
             print("No se detectó ningún rostro.")
             return jsonify({"error": "No se detectó ningún rostro en la imagen"}), 404
 
-        # 4. Consultar la Base de Datos (si se detectó un rostro)
+        # Consultar la Base de Datos (si se detectó un rostro)
         if usuario_id_a_buscar:
             conn = mysql.connector.connect(**db_config)
             cursor = conn.cursor(
@@ -99,7 +97,7 @@ def identificar():
             if not usuario:
                 return jsonify({"error": "Usuario ID 1 no encontrado en la DB"}), 404
 
-            # 5. Devolver JSON a React
+            # Devolver JSON a React
             return jsonify(
                 {
                     "usuario": usuario,
@@ -117,5 +115,4 @@ def identificar():
 
 
 if __name__ == "__main__":
-    # El backend corre en el puerto 5000
     app.run(debug=True, port=5000)
